@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: {{SITE_BASE}}/sitemap.xml
+Agentmap: https://apps.danielberanek.cz/.well-known/ard.json

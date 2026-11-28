@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>{{PRODUCT_URL}}</loc></url>
-  <url><loc>{{METHODOLOGY_URL}}</loc></url>
-  <url><loc>{{DEMO_URL}}</loc></url>
+  <url><loc>{{PRODUCT_URL}}</loc><lastmod>{{PRODUCT_LASTMOD}}</lastmod></url>
+  <url><loc>{{METHODOLOGY_URL}}</loc><lastmod>{{METHODOLOGY_LASTMOD}}</lastmod></url>
+  <url><loc>{{DEMO_URL}}</loc><lastmod>{{DEMO_LASTMOD}}</lastmod></url>
 </urlset>

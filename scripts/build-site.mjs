@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -19,10 +20,30 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;");
 }
 
+function gitLastmod(relativePaths) {
+  const value = execFileSync(
+    "git",
+    ["log", "-1", "--format=%cs", "--", ...relativePaths],
+    { cwd: root, encoding: "utf8" }
+  ).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error("Cannot derive a valid Git-based lastmod date for: " + relativePaths.join(", "));
+  }
+  const parsed = new Date(value + "T00:00:00.000Z");
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value ||
+      value > new Date().toISOString().slice(0, 10)) {
+    throw new Error("Invalid or future Git-based lastmod date: " + value);
+  }
+  return value;
+}
+
 function urlMetadataMarkup(artifact) {
   return [
     '<link rel="canonical" href="' + escapeHtml(artifact.url) + '">',
     '<link rel="ai-catalog" type="application/ai-catalog+json" href="https://vocab.danielberanek.cz/.well-known/ai-catalog.json">',
+    '<link rel="ard" type="application/json" href="https://apps.danielberanek.cz/.well-known/ard.json">',
+    '<link rel="sitemap" type="application/xml" href="' + escapeHtml(sitemapUrl) + '">',
+    '<link rel="alternate" type="text/plain" href="' + escapeHtml(llmsUrl) + '" title="LLM-readable overview">',
     '<meta property="og:url" content="' + escapeHtml(artifact.url) + '">',
     '<meta property="og:image" content="' + escapeHtml(socialPreviewUrl) + '">',
     '<meta property="og:image:secure_url" content="' + escapeHtml(socialPreviewUrl) + '">',
@@ -161,6 +182,8 @@ if (siteRootUrl.protocol !== "https:" || !siteRootUrl.pathname.endsWith("/") || 
   throw new Error("site.url must be an HTTPS URL ending in a slash, without query or fragment.");
 }
 const base = siteRootUrl.href.endsWith("/") ? siteRootUrl.href.slice(0, -1) : siteRootUrl.href;
+const sitemapUrl = new URL("sitemap.xml", siteRootUrl).href;
+const llmsUrl = new URL("llms.txt", siteRootUrl).href;
 const socialPreviewUrl = new URL(socialPreviewRelativePath, siteRootUrl).href;
 const resolvedArtifactMetadataUrl = new URL("assets/data/resolved-artifact-metadata.json", siteRootUrl).href;
 if (artifactMetadata.site.id !== siteRootUrl.href + "#website") {
@@ -620,12 +643,51 @@ const robotsTemplate = await fs.readFile(path.join(root, "robots.txt"), "utf8");
 const robotsContent = renderSiteTemplate(robotsTemplate, { "{{SITE_BASE}}": base }, "robots.txt");
 await fs.writeFile(path.join(dist, "robots.txt"), robotsContent, "utf8");
 
+const sharedPageInputs = [
+  "scripts/build-site.mjs",
+  "assets/site.css",
+  "assets/site.js",
+  "assets/design-system/dio-core.css",
+  "assets/design-system/planner-typography.css",
+  "assets/data/artifact-metadata.json",
+  "assets/data/distribution-platforms.json",
+  "assets/data/entity-registry.lock.json",
+  "assets/data/entity-registry.snapshot.json",
+  "assets/data/keyword-registry.snapshot.json",
+  "assets/data/works-registry.snapshot.json",
+  "assets/data/relations-registry.snapshot.json",
+  "assets/branding/social-preview-v2.png"
+];
+const productLastmod = gitLastmod([...sharedPageInputs, "index.html"]);
+const methodologyLastmod = gitLastmod([...sharedPageInputs, "methodology/index.html"]);
+const demoLastmod = gitLastmod([...sharedPageInputs, "demo/index.html"]);
+
 const sitemapTemplate = await fs.readFile(path.join(root, "sitemap.xml"), "utf8");
 const sitemapContent = renderSiteTemplate(sitemapTemplate, {
   "{{PRODUCT_URL}}": productPageArtifact.url,
+  "{{PRODUCT_LASTMOD}}": productLastmod,
   "{{METHODOLOGY_URL}}": methodologyPageArtifact.url,
-  "{{DEMO_URL}}": demoPageArtifact.url
+  "{{METHODOLOGY_LASTMOD}}": methodologyLastmod,
+  "{{DEMO_URL}}": demoPageArtifact.url,
+  "{{DEMO_LASTMOD}}": demoLastmod
 }, "sitemap.xml");
+const sitemapEntries = [...sitemapContent.matchAll(/<url>([\s\S]*?)<\/url>/gu)];
+const expectedSitemapEntries = [
+  [productPageArtifact.url, productLastmod],
+  [methodologyPageArtifact.url, methodologyLastmod],
+  [demoPageArtifact.url, demoLastmod]
+];
+if (sitemapEntries.length !== expectedSitemapEntries.length) {
+  throw new Error("Sitemap must contain exactly the three canonical public HTML pages.");
+}
+for (const [index, match] of sitemapEntries.entries()) {
+  const loc = match[1].match(/<loc>([^<]+)<\/loc>/u)?.[1];
+  const lastmod = match[1].match(/<lastmod>([^<]+)<\/lastmod>/u)?.[1];
+  const [expectedUrl, expectedDate] = expectedSitemapEntries[index];
+  if (loc !== expectedUrl || lastmod !== expectedDate) {
+    throw new Error("Sitemap URL/lastmod mismatch for entry " + (index + 1) + ".");
+  }
+}
 await fs.writeFile(path.join(dist, "sitemap.xml"), sitemapContent, "utf8");
 
 for (const filename of ["llms.txt", "llms-full.txt"]) {
@@ -1053,6 +1115,9 @@ for (const artifact of resolvedArtifacts) {
   }
   for (const marker of [
     '<link rel="canonical" href="' + artifact.url + '">',
+    '<link rel="ard" type="application/json" href="https://apps.danielberanek.cz/.well-known/ard.json">',
+    '<link rel="sitemap" type="application/xml" href="' + sitemapUrl + '">',
+    '<link rel="alternate" type="text/plain" href="' + llmsUrl + '" title="LLM-readable overview">',
     '<meta property="og:url" content="' + artifact.url + '">',
     '<meta property="og:image" content="' + socialPreviewUrl + '">',
     '<meta name="twitter:image" content="' + socialPreviewUrl + '">',

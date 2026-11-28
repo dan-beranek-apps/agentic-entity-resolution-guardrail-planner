@@ -69,3 +69,14 @@ The public page objects, their page-specific ordered DIO/ODI keyword sequences, 
 - Synthetic example: {{SITE_BASE}}/demo/
 - Source repository: https://github.com/dan-beranek-apps/agentic-entity-resolution-guardrail-planner
 - Author: https://danielberanek.cz/
+
+
+## Domain-level discovery
+
+- Apps directory: https://apps.danielberanek.cz/
+- Apps-domain ARD manifest: https://apps.danielberanek.cz/.well-known/ard.json
+- Apps-domain Common AI Catalog: https://apps.danielberanek.cz/.well-known/ai-catalog.json
+- Product sitemap: {{SITE_BASE}}/sitemap.xml
+- Domain-level sitemap index and catalog: https://apps.danielberanek.cz/sitemap.xml and https://apps.danielberanek.cz/llms.txt
+
+The Apps-domain ARD describes the Planner and DIO/ODI MCP resources exposed through the parent Apps directory. It is distinct from the canonical DIO/ODI reference manifests hosted by vocab.
