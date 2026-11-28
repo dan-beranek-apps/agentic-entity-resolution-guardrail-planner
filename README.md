@@ -84,6 +84,12 @@ This repository contains the public product overview, website source and demonst
 - scripts/generate-social-preview.py — deterministic 1200×630 social preview PNG generation.
 - .github/workflows/pages.yml — GitHub Pages build and deployment.
 
+
+
+## Machine-readable discovery
+
+The product pages advertise the Apps-domain ARD manifest at https://apps.danielberanek.cz/.well-known/ard.json, the canonical DIO/ODI AI Catalog at https://vocab.danielberanek.cz/.well-known/ai-catalog.json, the product sitemap and the short LLM context. The sitemap's per-page lastmod values are derived from Git history by the build and are checked before the Pages artifact is uploaded.
+
 ## Canonical product identity
 
 **Agentic Entity Resolution Guardrail Planner** is the single canonical product name. Its technical identifier is agentic-entity-resolution-guardrail-planner.

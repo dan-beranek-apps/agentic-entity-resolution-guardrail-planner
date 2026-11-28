@@ -154,3 +154,16 @@ The site publishes [resolved-artifact-metadata.json]({{SITE_BASE}}/assets/data/r
 - Author ORCID: https://orcid.org/0009-0004-0050-0264
 
 This file is an extended descriptive context for discovery and language-model retrieval. It is not a substitute for the Skill's canonical source, the distribution listing, the cited research works, customer-specific documentation, or a customer's own engineering and authorization policies.
+
+
+## 13. Domain-level discovery and publication metadata
+
+The product is published under the Apps directory at apps.danielberanek.cz. The parent domain maintains a domain-level ARD manifest and Common AI Catalog generated from a reviewed catalog source. These manifests describe the Planner and DIO/ODI MCP resources exposed through that directory; they are not replacements for the canonical DIO/ODI Reference Model manifests.
+
+- Parent Apps directory: https://apps.danielberanek.cz/
+- Apps-domain ARD: https://apps.danielberanek.cz/.well-known/ard.json
+- Apps-domain Common AI Catalog: https://apps.danielberanek.cz/.well-known/ai-catalog.json
+- Parent-domain sitemap: https://apps.danielberanek.cz/sitemap.xml
+- Product sitemap: {{SITE_BASE}}/sitemap.xml
+- Product robots file: {{SITE_BASE}}/robots.txt
+- Canonical DIO/ODI Reference Model and reference manifests: https://vocab.danielberanek.cz/
