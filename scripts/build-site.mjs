@@ -792,6 +792,7 @@ const websiteNode = {
   "@type": "WebSite",
   "@id": artifactMetadata.site.id,
   url: artifactMetadata.site.url,
+  image: socialPreviewUrl,
   name: artifactMetadata.site.name,
   description: artifactMetadata.site.artifact_role,
   inLanguage: artifactMetadata.site.in_language,
@@ -819,6 +820,7 @@ const productNode = {
   name: plannerIdentity.name,
   description: productArtifact.description,
   url: plannerIdentity.url,
+  image: socialPreviewUrl,
   applicationCategory: "DeveloperApplication",
   applicationSubCategory: "Agent Skill — design-time entity-resolution planning",
   operatingSystem: "Compatible AI agent environment",
@@ -971,6 +973,7 @@ const graphFor = (artifact) => {
     "@type": isDemo ? ["WebPage", "TechArticle"] : "WebPage",
     "@id": pageId,
     url: artifact.url,
+    image: socialPreviewUrl,
     name: artifact.name,
     description: artifact.description,
     inLanguage: "en",
@@ -1106,8 +1109,12 @@ for (const artifact of resolvedArtifacts) {
     throw new Error("Missing canonical Planner SoftwareApplication → WebPage relationship in " + artifact.page);
   }
   const pageNode = graph.find((node) => node["@id"] === artifact.url + "#webpage");
+  const websiteNodeInGraph = graph.find((node) => node["@id"] === artifactMetadata.site.id);
   if (!pageNode || pageNode.isPartOf?.["@id"] !== artifactMetadata.site.id) {
     throw new Error("Missing page → Planner WebSite relationship in " + artifact.page);
+  }
+  if (websiteNodeInGraph?.image !== socialPreviewUrl || softwareNode.image !== socialPreviewUrl || pageNode.image !== socialPreviewUrl) {
+    throw new Error("WebSite, SoftwareApplication and WebPage must reference the canonical 1200x630 social preview in " + artifact.page);
   }
   const legacyProductIds = graph.filter((node) => node["@id"] === productArtifact.url + "#product").map((node) => node["@id"]);
   if (legacyProductIds.length) {
@@ -1120,7 +1127,14 @@ for (const artifact of resolvedArtifacts) {
     '<link rel="alternate" type="text/plain" href="' + llmsUrl + '" title="LLM-readable overview">',
     '<meta property="og:url" content="' + artifact.url + '">',
     '<meta property="og:image" content="' + socialPreviewUrl + '">',
+    '<meta property="og:image:secure_url" content="' + socialPreviewUrl + '">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:type" content="image/png">',
+    '<meta property="og:image:alt" content="Agentic Entity Resolution Guardrail Planner social preview with four stages: scope, evidence, authority and commit.">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:image" content="' + socialPreviewUrl + '">',
+    '<meta name="twitter:image:alt" content="Agentic Entity Resolution Guardrail Planner social preview with four stages: scope, evidence, authority and commit.">',
     '<link rel="alternate" type="application/json" href="' + resolvedArtifactMetadataUrl + '" title="Machine-readable artifact metadata">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta property="og:image:width" content="1200">',
