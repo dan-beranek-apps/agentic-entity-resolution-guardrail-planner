@@ -9,10 +9,10 @@ BRANDING = ROOT / "assets" / "branding"
 SCALE = 2
 WIDTH, HEIGHT = 1200 * SCALE, 630 * SCALE
 INK = "#080b12"
-INK_2 = "#121722"
 WHITE = "#f7f8fb"
 MUTED = "#aab2c2"
 BLUE = "#154cff"
+AMBER = "#E5A72F"
 BLUE_LIGHT = "#8eabff"
 
 FONT_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -41,25 +41,30 @@ def build():
         bounds = (p(935-radius), p(315-radius), p(935+radius), p(315+radius))
         draw.arc(bounds, start=205, end=335, fill="#17233e", width=p(1))
 
-    # Compact mark adapted from the repository's existing logo.
+    # Compact Planner mark: amber connections and a filled centre, without framing.
     mx, my = 104, 94
-    draw.rounded_rectangle((p(mx-30), p(my-30), p(mx+30), p(my+30)),
-                           radius=p(9), fill=INK_2, outline="#29344b", width=p(1))
-    brackets = [
-        ((mx-17, my-20), (mx-20, my-20), (mx-20, my-17)),
-        ((mx+17, my-20), (mx+20, my-20), (mx+20, my-17)),
-        ((mx+17, my+20), (mx+20, my+20), (mx+20, my+17)),
-        ((mx-17, my+20), (mx-20, my+20), (mx-20, my+17)),
+    perimeter = [
+        (mx, my-14),
+        (mx+14, my-4),
+        (mx+9, my+12),
+        (mx-9, my+12),
+        (mx-14, my-4),
     ]
-    for points in brackets:
-        draw.line([(p(x), p(y)) for x, y in points], fill=BLUE, width=p(2))
-    nodes = [(mx, my-14), (mx+14, my-4), (mx+9, my+12), (mx-9, my+12), (mx-14, my-4)]
-    for x, y in nodes:
-        draw.line((p(mx), p(my), p(x), p(y)), fill=BLUE_LIGHT, width=p(1.5))
-    for x, y in nodes:
-        draw.ellipse((p(x-2.6), p(y-2.6), p(x+2.6), p(y+2.6)), fill=WHITE)
-    draw.ellipse((p(mx-4), p(my-4), p(mx+4), p(my+4)),
-                 fill=BLUE, outline=WHITE, width=p(1))
+    edges = [
+        (perimeter[0], perimeter[1]),
+        (perimeter[0], perimeter[4]),
+        (perimeter[4], perimeter[3]),
+        (perimeter[3], perimeter[2]),
+        (perimeter[2], perimeter[1]),
+    ]
+    edges.extend(((mx, my), node) for node in perimeter)
+    for (x1, y1), (x2, y2) in edges:
+        draw.line((p(x1), p(y1), p(x2), p(y2)), fill=AMBER, width=p(1.5))
+    for x, y in perimeter:
+        draw.ellipse((p(x-2.6), p(y-2.6), p(x+2.6), p(y+2.6)),
+                     fill=WHITE, outline=INK, width=p(1))
+    draw.ellipse((p(mx-3.5), p(my-3.5), p(mx+3.5), p(my+3.5)),
+                 fill=AMBER, outline=INK, width=p(1))
 
     # Wordmark.
     draw.text((p(151), p(74)), "AGENTIC ENTITY RESOLUTION",
