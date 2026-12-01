@@ -47,13 +47,7 @@ function urlMetadataMarkup(artifact) {
     '<meta property="og:url" content="' + escapeHtml(artifact.url) + '">',
     '<meta property="og:image" content="' + escapeHtml(socialPreviewUrl) + '">',
     '<meta property="og:image:secure_url" content="' + escapeHtml(socialPreviewUrl) + '">',
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:type" content="image/png">',
-    '<meta property="og:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
-    '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:image" content="' + escapeHtml(socialPreviewUrl) + '">',
-    '<meta name="twitter:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
     '<link rel="alternate" type="application/json" href="' + escapeHtml(resolvedArtifactMetadataUrl) + '" title="Machine-readable artifact metadata">'
   ].join("\n  ");
 }
@@ -191,7 +185,6 @@ const base = siteRootUrl.href.endsWith("/") ? siteRootUrl.href.slice(0, -1) : si
 const sitemapUrl = new URL("sitemap.xml", siteRootUrl).href;
 const llmsUrl = new URL("llms.txt", siteRootUrl).href;
 const socialPreviewUrl = new URL(socialPreviewRelativePath, siteRootUrl).href;
-const socialPreviewAlt = "Agentic Entity Resolution Guardrail Planner — amber six-node symbol with a filled centre on a dark background.";
 const resolvedArtifactMetadataUrl = new URL("assets/data/resolved-artifact-metadata.json", siteRootUrl).href;
 if (artifactMetadata.site.id !== siteRootUrl.href + "#website") {
   throw new Error("site.id must be derived from site.url and end in #website.");
@@ -1138,10 +1131,10 @@ for (const artifact of resolvedArtifacts) {
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
     '<meta property="og:image:type" content="image/png">',
-    '<meta property="og:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
+    '<meta property="og:image:alt" content="Agentic Entity Resolution Guardrail Planner social preview with four stages: scope, evidence, authority and commit.">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:image" content="' + socialPreviewUrl + '">',
-    '<meta name="twitter:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
+    '<meta name="twitter:image:alt" content="Agentic Entity Resolution Guardrail Planner social preview with four stages: scope, evidence, authority and commit.">',
     '<link rel="alternate" type="application/json" href="' + resolvedArtifactMetadataUrl + '" title="Machine-readable artifact metadata">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta property="og:image:width" content="1200">',
