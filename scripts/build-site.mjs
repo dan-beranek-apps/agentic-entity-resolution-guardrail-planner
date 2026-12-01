@@ -47,7 +47,13 @@ function urlMetadataMarkup(artifact) {
     '<meta property="og:url" content="' + escapeHtml(artifact.url) + '">',
     '<meta property="og:image" content="' + escapeHtml(socialPreviewUrl) + '">',
     '<meta property="og:image:secure_url" content="' + escapeHtml(socialPreviewUrl) + '">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:type" content="image/png">',
+    '<meta property="og:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:image" content="' + escapeHtml(socialPreviewUrl) + '">',
+    '<meta name="twitter:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
     '<link rel="alternate" type="application/json" href="' + escapeHtml(resolvedArtifactMetadataUrl) + '" title="Machine-readable artifact metadata">'
   ].join("\n  ");
 }
@@ -185,6 +191,7 @@ const base = siteRootUrl.href.endsWith("/") ? siteRootUrl.href.slice(0, -1) : si
 const sitemapUrl = new URL("sitemap.xml", siteRootUrl).href;
 const llmsUrl = new URL("llms.txt", siteRootUrl).href;
 const socialPreviewUrl = new URL(socialPreviewRelativePath, siteRootUrl).href;
+const socialPreviewAlt = "Agentic Entity Resolution Guardrail Planner — amber six-node symbol with a filled centre on a dark background.";
 const resolvedArtifactMetadataUrl = new URL("assets/data/resolved-artifact-metadata.json", siteRootUrl).href;
 if (artifactMetadata.site.id !== siteRootUrl.href + "#website") {
   throw new Error("site.id must be derived from site.url and end in #website.");
@@ -792,6 +799,7 @@ const websiteNode = {
   "@type": "WebSite",
   "@id": artifactMetadata.site.id,
   url: artifactMetadata.site.url,
+  image: socialPreviewUrl,
   name: artifactMetadata.site.name,
   description: artifactMetadata.site.artifact_role,
   inLanguage: artifactMetadata.site.in_language,
@@ -819,6 +827,7 @@ const productNode = {
   name: plannerIdentity.name,
   description: productArtifact.description,
   url: plannerIdentity.url,
+  image: socialPreviewUrl,
   applicationCategory: "DeveloperApplication",
   applicationSubCategory: "Agent Skill — design-time entity-resolution planning",
   operatingSystem: "Compatible AI agent environment",
@@ -971,6 +980,7 @@ const graphFor = (artifact) => {
     "@type": isDemo ? ["WebPage", "TechArticle"] : "WebPage",
     "@id": pageId,
     url: artifact.url,
+    image: socialPreviewUrl,
     name: artifact.name,
     description: artifact.description,
     inLanguage: "en",
@@ -1106,8 +1116,12 @@ for (const artifact of resolvedArtifacts) {
     throw new Error("Missing canonical Planner SoftwareApplication → WebPage relationship in " + artifact.page);
   }
   const pageNode = graph.find((node) => node["@id"] === artifact.url + "#webpage");
+  const websiteNodeInGraph = graph.find((node) => node["@id"] === artifactMetadata.site.id);
   if (!pageNode || pageNode.isPartOf?.["@id"] !== artifactMetadata.site.id) {
     throw new Error("Missing page → Planner WebSite relationship in " + artifact.page);
+  }
+  if (websiteNodeInGraph?.image !== socialPreviewUrl || softwareNode.image !== socialPreviewUrl || pageNode.image !== socialPreviewUrl) {
+    throw new Error("WebSite, SoftwareApplication and WebPage must reference the canonical 1200x630 social preview in " + artifact.page);
   }
   const legacyProductIds = graph.filter((node) => node["@id"] === productArtifact.url + "#product").map((node) => node["@id"]);
   if (legacyProductIds.length) {
@@ -1120,7 +1134,14 @@ for (const artifact of resolvedArtifacts) {
     '<link rel="alternate" type="text/plain" href="' + llmsUrl + '" title="LLM-readable overview">',
     '<meta property="og:url" content="' + artifact.url + '">',
     '<meta property="og:image" content="' + socialPreviewUrl + '">',
+    '<meta property="og:image:secure_url" content="' + socialPreviewUrl + '">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:type" content="image/png">',
+    '<meta property="og:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:image" content="' + socialPreviewUrl + '">',
+    '<meta name="twitter:image:alt" content="' + escapeHtml(socialPreviewAlt) + '">',
     '<link rel="alternate" type="application/json" href="' + resolvedArtifactMetadataUrl + '" title="Machine-readable artifact metadata">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta property="og:image:width" content="1200">',
