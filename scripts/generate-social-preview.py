@@ -28,6 +28,63 @@ def ft(path, size):
     return ImageFont.truetype(path, p(size))
 
 
+
+def build_logo_png():
+    """Render the canonical Planner SVG mark as a transparent 512x512 PNG."""
+    scale = 512 / 40
+    supersample = 4
+    factor = scale * supersample
+    size = 512 * supersample
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+
+    perimeter = [
+        (20, 7),
+        (33, 16),
+        (28, 31),
+        (12, 31),
+        (7, 16),
+    ]
+    centre = (20, 20)
+    edges = [
+        (perimeter[0], perimeter[1]),
+        (perimeter[0], perimeter[4]),
+        (perimeter[4], perimeter[3]),
+        (perimeter[3], perimeter[2]),
+        (perimeter[2], perimeter[1]),
+    ]
+    edges.extend((centre, node) for node in perimeter)
+
+    def xy(point):
+        return (round(point[0] * factor), round(point[1] * factor))
+
+    line_width = round(1.6 * factor)
+    for start, end in edges:
+        draw.line((*xy(start), *xy(end)), fill=AMBER, width=line_width)
+
+    node_radius = 3 * factor
+    outline_width = round(1.6 * factor)
+    for point in perimeter:
+        x, y = xy(point)
+        draw.ellipse(
+            (round(x-node_radius), round(y-node_radius),
+             round(x+node_radius), round(y+node_radius)),
+            fill=WHITE,
+            outline=INK,
+            width=outline_width,
+        )
+
+    x, y = xy(centre)
+    draw.ellipse(
+        (round(x-node_radius), round(y-node_radius),
+         round(x+node_radius), round(y+node_radius)),
+        fill=AMBER,
+        outline=INK,
+        width=outline_width,
+    )
+    return image.resize((512, 512), Image.Resampling.LANCZOS)
+
+
 def build():
     image = Image.new("RGB", (WIDTH, HEIGHT), INK)
     draw = ImageDraw.Draw(image)
@@ -142,12 +199,20 @@ def build():
 def main():
     BRANDING.mkdir(parents=True, exist_ok=True)
     image = build()
+    logo = BRANDING / "agentic-entity-resolution-guardrail-planner-logo.png"
+    build_logo_png().save(logo, format="PNG", optimize=True, compress_level=9)
     primary = BRANDING / "social-preview.png"
     versioned = BRANDING / "social-preview-v2.png"
     image.save(primary, format="PNG", optimize=True, compress_level=9)
     shutil.copyfile(primary, versioned)
 
     # Full decode catches truncated PNGs that a signature/dimension check misses.
+    with Image.open(logo) as check:
+        check.verify()
+    with Image.open(logo) as check:
+        if check.format != "PNG" or check.size != (512, 512) or check.mode != "RGBA":
+            raise RuntimeError(f"Invalid transparent Planner logo PNG: {logo}")
+    print(f"Generated {logo.relative_to(ROOT)} ({logo.stat().st_size} bytes, transparent background)")
     for output in (primary, versioned):
         with Image.open(output) as check:
             check.verify()
