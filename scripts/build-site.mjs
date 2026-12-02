@@ -710,6 +710,7 @@ const requiredOutputs = [
   "assets/data/works-registry.snapshot.json",
   "assets/data/relations-registry.snapshot.json",
   "assets/branding/agentic-entity-resolution-guardrail-planner-logo.svg",
+  "assets/branding/agentic-entity-resolution-guardrail-planner-logo.png",
   "assets/branding/social-preview.png",
   "assets/branding/social-preview-v2.png",
   "assets/diagrams/investigation-workflow.svg",
@@ -732,6 +733,9 @@ console.log("Available platforms: " + platforms.map((platform) => platform.name)
 console.log("Affiliate CTA placements: " + markerCount);
 console.log("Fixed prices on website: none");
 
+const logoPngPath = "assets/branding/agentic-entity-resolution-guardrail-planner-logo.png";
+const logoPng = await fs.readFile(path.join(dist, logoPngPath));
+validatePng(logoPng, 512, 512, logoPngPath);
 const socialImage = await fs.readFile(path.join(dist, socialPreviewRelativePath));
 validatePng(socialImage, 1200, 630, socialPreviewRelativePath);
 const legacySocialImage = await fs.readFile(path.join(dist, legacySocialPreviewRelativePath));
