@@ -297,7 +297,7 @@ function resolveCanonicalProfile(profileId, profile, requireAllRationales) {
     throw new Error(profileId + ": selected keyword rationale coverage is incomplete.");
   }
   if (Object.keys(rationale).some((term) => !requiredRationales.has(term))) throw new Error(profileId + ": rationale exists for an unselected keyword.");
-  if (selections.C4_k6 !== "all" && selections.C4_k6 !== "none") throw new Error(profileId + ": K6 must be complete or absent.");
+  if (selections.C4_semantic_connectome !== "all" && selections.C4_semantic_connectome !== "none") throw new Error(profileId + ": K6 must be complete or absent.");
   return { profile, keywords: resolved, chunks: byChunk };
 }
 
