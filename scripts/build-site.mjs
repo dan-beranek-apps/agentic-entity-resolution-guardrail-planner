@@ -598,11 +598,11 @@ await fs.mkdir(dist, { recursive: true });
 
 let html = await fs.readFile(path.join(root, "index.html"), "utf8");
 const expectedHomepageHeadline = productPageArtifact.headline;
-const homepageH1 = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i);
+const homepageH1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
 const actualHomepageHeadline = homepageH1?.[1]
   .replace(/<[^>]*>/g, "")
   .replace(/&amp;/g, "&")
-  .replace(/\\s+/g, " ")
+  .replace(/\s+/g, " ")
   .trim();
 if (!expectedHomepageHeadline || actualHomepageHeadline !== expectedHomepageHeadline) {
   throw new Error("Homepage H1 does not match the canonical Planner artifact headline.");
