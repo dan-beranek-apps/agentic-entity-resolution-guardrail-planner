@@ -6,6 +6,10 @@ Agentic Entity Resolution Guardrail Planner is a design-time Agent Skill for eng
 
 The investigation covers operation scope, entity context, evidence and provenance, conflicting attributes, authorization, downstream impact, commit boundaries, failure modes, recovery paths, validation scenarios and open gaps.
 
+## Homepage identity
+
+The product landing page follows the shared [DIO/ODI Project Landing-Page Identity and H1 Guidance](https://github.com/dan-beranek/dio-odi-reference-model/blob/main/docs/project-landing-page-identity-and-h1-guidance.md). The product name leads the H1 in this implementation, but that is a local editorial choice rather than a required template for every page or project. CI checks the authored headline against its generated representations; it does not attempt to infer identity with a substring rule.
+
 ## Product frontend
 
 The public product website is built as a static site and published through GitHub Pages:
