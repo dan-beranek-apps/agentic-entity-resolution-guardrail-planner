@@ -1,6 +1,7 @@
 # Agentic Entity Resolution Guardrail Planner — Full Context
 
 Canonical product name: Agentic Entity Resolution Guardrail Planner
+Homepage H1: Agentic Entity Resolution Guardrail Planner: Investigate the change before you recommend it.
 Product type: Design-time Agent Skill
 Author: Daniel Beránek
 Product website: {{SITE_BASE}}/
