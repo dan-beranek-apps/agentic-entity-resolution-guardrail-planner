@@ -1,5 +1,7 @@
 # Agentic Entity Resolution Guardrail Planner
 
+Homepage H1: Agentic Entity Resolution Guardrail Planner: Investigate the change before you recommend it.
+
 > A confident entity match is not permission to merge.
 
 For the extended product, methodology, workflow, output, evidence and limitation context, see [llms-full.txt]({{SITE_BASE}}/llms-full.txt).
